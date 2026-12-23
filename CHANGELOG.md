@@ -2,6 +2,10 @@
 
 The project was called Quota Guard before 0.4.0.
 
+## 0.4.1
+
+The Claude Code panel asks you to sign in when Claude Desktop is missing, instead of showing a file error. The README now says which app sends a notification after a lost pause.
+
 ## 0.4.0
 
 Renamed to Quota Snooze. The Antigravity quota is now read at the same pace as Claude's, and Antigravity conversations have the same **Disable/Enable auto-resume** control as the others.

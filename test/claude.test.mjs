@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { ClaudeDesktop } from "../src/claude.mjs";
+import { ClaudeDesktop, claudeSessions } from "../src/claude.mjs";
 import { normalizeClaudeUsage } from "../src/claude-auth.mjs";
 import { Engine } from "../src/engine.mjs";
 import { serve } from "../src/server.mjs";
@@ -432,4 +432,13 @@ test("Claude forced Resume keeps running below the threshold until renewal, Paus
   assert.equal(f.store.state.forced.length, 0);
   read(5, 20000, 2_800_000);
   assert.equal(await act("f"), "wait", "the next window is guarded again");
+});
+
+test("without Claude Desktop the panel asks to sign in instead of showing a file error", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "quota-no-claude-"));
+  try {
+    await assert.rejects(claudeSessions(dir), { message: "Sign in to Claude Desktop first." });
+    await writeFile(path.join(dir, "config.json"), "{}");
+    await assert.rejects(claudeSessions(dir), { message: "Sign in to Claude Desktop first." });
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });

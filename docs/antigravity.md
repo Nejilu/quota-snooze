@@ -22,6 +22,7 @@ Hooks send only the conversation ID, event name, model ID, a random event ID, a 
 - `npm test`: 79 tests, including installer merge/removal, group quota parsing (5-hour and weekly; protojson omits a zero fraction), group holds and weekly holds, language-server discovery, hold and release in the same turn, unmetered models, Stop handling, the quota-error fallback, the hook client's payload and the local API route.
 - Manual probes on 2.35.2: global hooks run without approval; a 45 s `PreInvocation` hold kept the conversation `RUN_STATE_RUNNING` and `PostInvocation` (model output) came only after release; a 691,200 s timeout is accepted; the hook's `modelName` matches the quota's model IDs.
 - `npm run test:antigravity-hold` passed end to end at 08:22 (0.3.0) and again with group quotas (0.3.1): hold acknowledged, no reply for 10 s, release when the threshold was lowered, same turn finished. It temporarily sets the Antigravity threshold to 100%, refuses to run while another Antigravity conversation is running, and restores the settings.
+- On 2026-12-23 (0.4.0), checked in the real app: auto-resume turned off and a forced Resume below the threshold, then a manual Pause and Resume with monitoring off. The same turn finished each time.
 - Not yet verified: a real multi-hour hold, and the exact `Stop` error text when a quota actually runs out.
 
 Remove the integration with `npm run antigravity:remove`.

@@ -140,7 +140,7 @@ export class CodexRpc {
       clientInfo: {
         name: "quota_snooze",
         title: "Quota Snooze",
-        version: "0.4.0",
+        version: "0.4.1",
       },
       capabilities: { experimentalApi: true },
     });

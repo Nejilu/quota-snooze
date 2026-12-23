@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { claudeDir, readClaudeQuota } from "./claude-auth.mjs";
+import { claudeConfig, claudeDir, readClaudeQuota } from "./claude-auth.mjs";
 import { ClaudeQuotaReader } from "./claude-quota.mjs";
 import { QuotaPace } from "./quota-pace.mjs";
 import { coworkSessions } from "./cowork.mjs";
@@ -11,7 +11,7 @@ const gates = new Set(["UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToo
 export const claudeEvents = ["SessionStart", ...gates, "Stop", "StopFailure", "SessionEnd"];
 
 export async function claudeSessions(dir = claudeDir()) {
-  const config = JSON.parse(await readFile(path.join(dir, "config.json"), "utf8"));
+  const config = await claudeConfig(dir);
   const root = path.join(dir, "claude-code-sessions", config.lastKnownAccountUuid);
   const result = [];
   for (const org of await readdir(root, { withFileTypes: true }).catch(e => {
@@ -60,11 +60,7 @@ export class ClaudeDesktop extends HookDesktop {
     this.pace = new QuotaPace({ now, state: () => this.store?.state });
     this.quotaReader = new ClaudeQuotaReader(this.pace.track(quota), { now, schedule: q => this.pace.delay(q),
       file: real ? ClaudeQuotaReader.defaultFile : null,
-      identity: real ? async () => {
-        const c = JSON.parse(await readFile(path.join(claudeDir(), "config.json"), "utf8"));
-        if (!c.lastKnownAccountUuid) throw Error("Sign in to Claude Desktop first.");
-        return c.lastKnownAccountUuid;
-      } : null,
+      identity: real ? async () => (await claudeConfig()).lastKnownAccountUuid : null,
     });
     this.catalogue = [];
   }

@@ -11,7 +11,7 @@ import { ClaudeDesktop } from "./claude.mjs";
 import { CodexHookDesktop, codexHookPrefix } from "./codex-hooks.mjs";
 import { AntigravityDesktop } from "./antigravity.mjs";
 
-export const version = "0.4.0";
+export const version = "0.4.1";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export async function serve({
   port = Number(process.env.QUOTA_PORT ?? 47831),

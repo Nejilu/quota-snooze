@@ -65,7 +65,7 @@ How often quota is read:
 ## Limits
 
 - **Pauses happen at the next action**, not mid-sentence. Work already in progress can finish first, so leave a margin.
-- **Keep the app open while a conversation is paused.** Closing it destroys the waiting action. You then get a notification at renewal and have to continue by hand.
+- **Keep the app open while a conversation is paused.** Closing it destroys the waiting action, and you have to continue by hand. For Claude Code, a Windows notification tells you when quota renews.
 - **Internal interfaces.** Quota readings, and parts of the Codex integration, rely on undocumented interfaces. An app update can break them.
 - This is a helper, not a guarantee that quota will never run out.
 

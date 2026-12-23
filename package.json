@@ -1,6 +1,6 @@
 {
   "name": "quota-snooze",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "Pauses Codex, Claude Code and Antigravity before you hit your usage limit, then resumes the same turn when quota renews.",

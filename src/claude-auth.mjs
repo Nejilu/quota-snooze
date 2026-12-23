@@ -7,11 +7,19 @@ import path from "node:path";
 const exec = promisify(execFile);
 export const claudeDir = () => path.join(process.env.APPDATA, "Claude");
 
+const signIn = "Sign in to Claude Desktop first.";
+export async function claudeConfig(dir = claudeDir()) {
+  let config;
+  try { config = JSON.parse(await readFile(path.join(dir, "config.json"), "utf8")); }
+  catch (error) { throw error.code === "ENOENT" ? Error(signIn) : error; }
+  if (!config.lastKnownAccountUuid) throw Error(signIn);
+  return config;
+}
+
 // Read the existing Windows user's Desktop credential. Never refresh, rewrite,
 // return it over HTTP, or include it in errors/logs.
 export async function desktopCredential(dir = claudeDir()) {
-  const config = JSON.parse(await readFile(path.join(dir, "config.json"), "utf8"));
-  if (!config.lastKnownAccountUuid) throw Error("Sign in to Claude Desktop first.");
+  const config = await claudeConfig(dir);
   const script = `Add-Type -AssemblyName System.Security
 $s=Get-Content -Raw -LiteralPath $env:QUOTA_CLAUDE_LOCAL_STATE | ConvertFrom-Json
 $b=[Convert]::FromBase64String($s.os_crypt.encrypted_key)

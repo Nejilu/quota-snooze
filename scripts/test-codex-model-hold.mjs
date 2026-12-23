@@ -2,6 +2,7 @@
 // the PreModelRequest hook. Runs against an isolated test service (fake quota) and
 // an isolated CLI test thread. Costs at most one tiny model request after release;
 // with an exhausted quota that request is simply rejected by Codex.
+// With --resume, the hold is released by a manual Resume below the threshold.
 import { offlineAntigravity } from "../test/helpers.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -58,9 +59,14 @@ try {
   const during = events.slice(before).map(e => e.method).filter(m => /^(item\/|turn\/completed)/.test(m ?? ""));
   assert.deepEqual(during, [], "Codex produced model output while PreModelRequest was held: " + during.join(", "));
   console.log("PASS: no model output and no turn completion during a 5 s hold.");
-  quota.five = { remaining: 95, resetsAt: quota.five.resetsAt + 18000 };
-  adapter.quotaReader.state.nextAttempt = 0;
-  await app.engine.tick();
+  if (process.argv.includes("--resume")) {
+    await app.engine.resumeThread(codexHookPrefix + id);
+    console.log("Resume requested at " + quota.five.remaining + "% with a " + app.engine.view().config.fiveReserve + "% threshold.");
+  } else {
+    quota.five = { remaining: 95, resetsAt: quota.five.resetsAt + 18000 };
+    adapter.quotaReader.state.nextAttempt = 0;
+    await app.engine.tick();
+  }
   await until(() => events.some(e => e.method === "turn/completed"), "turn completes after release", 120);
   const done = events.find(e => e.method === "turn/completed").params.turn;
   console.log("PASS: released; same turn finished with status " + done.status +
