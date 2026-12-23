@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Quota Snooze</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <span class="mark" aria-hidden="true">q<span>·</span></span>
+          <h1>Quota Snooze</h1>
+        </div>
+        <div class="app-controls">
+          <span class="version">0.4.0</span>
+          <button id="shutdown" type="button" aria-describedby="shutdown-status" disabled>Shut down Quota Snooze</button>
+        </div>
+      </header>
+      <p id="shutdown-status" class="shutdown-status" role="status">Closing this tab keeps Quota Snooze running in the background. Shutting down releases any actions waiting on its hooks.</p>
+      <div id="providers" class="providers"></div>
+      <template id="provider-template">
+        <article class="provider-card">
+          <section class="panel" aria-label="Quota monitoring">
+            <h2 class="provider-heading" id="provider-heading"></h2>
+            <div class="statusline">
+              <span class="status" id="status"><i></i><span>Connecting…</span></span
+              ><span class="meta" id="connection">Codex Desktop</span>
+            </div>
+            <p id="integration" class="integration" hidden></p>
+            <div class="meters">
+              <article class="meter">
+                <div class="meterlabel">
+                  <span>5-hour quota</span
+                  ><span id="five-reset" class="reset">—</span>
+                </div>
+                <div class="value">
+                  <strong id="five">—</strong><span>% remaining</span>
+                </div>
+                <div class="track">
+                  <div id="five-bar"></div>
+                  <i id="five-marker"></i>
+                </div>
+                <p id="five-caption">Reading quota…</p>
+              </article>
+              <article class="meter">
+                <div class="meterlabel">
+                  <span>Weekly quota</span
+                  ><span id="weekly-reset" class="reset">—</span>
+                </div>
+                <div class="value">
+                  <strong id="weekly">—</strong><span>% remaining</span>
+                </div>
+                <div class="track">
+                  <div id="weekly-bar"></div>
+                  <i id="weekly-marker"></i>
+                </div>
+                <p id="weekly-caption">Reading quota…</p>
+              </article>
+            </div>
+            <form id="settings">
+              <div class="formhead">
+                <h2>Pause thresholds</h2>
+                <span>% remaining</span>
+              </div>
+              <div class="fields">
+                <label for="fiveReserve"
+                  >5-hour ≤
+                  <span class="inputwrap"
+                    ><input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      id="fiveReserve"
+                      name="fiveReserve"
+                      required
+                      value="10"
+                    /><span>%</span></span
+                  ></label
+                >
+                <label for="weeklyReserve"
+                  >Weekly ≤
+                  <span class="inputwrap"
+                    ><input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      id="weeklyReserve"
+                      name="weeklyReserve"
+                      required
+                      value="10"
+                    /><span>%</span></span
+                  ></label
+                >
+                <button class="save" id="save" type="submit">Save</button>
+              </div>
+            </form>
+            <div class="activity-panel">
+              <div class="actionrow">
+                <div>
+                  <strong id="activity">— running</strong>
+                  <p id="actionhint">Stopping monitoring leaves tasks paused.</p>
+                </div>
+                <button class="primary" id="toggle" disabled>Start</button>
+              </div>
+              <details class="conversation-details" id="conversations">
+                <summary>Conversations</summary>
+                <section
+                  class="conversation-group"
+                  aria-labelledby="running-heading"
+                >
+                  <h2 id="running-heading">Running</h2>
+                  <ul id="running">
+                    <li class="empty">No running conversations.</li>
+                  </ul>
+                </section>
+                <section
+                  class="conversation-group"
+                  aria-labelledby="paused-heading"
+                >
+                  <h2 id="paused-heading">
+                    Paused <span id="paused-count">0</span>
+                  </h2>
+                  <ul id="paused">
+                    <li class="empty">No paused conversations.</li>
+                  </ul>
+                </section>
+              </details>
+            </div>
+            <p id="error" class="error" role="alert" hidden></p>
+            <p id="toast" class="toast" role="status" aria-live="polite"></p>
+          </section>
+          <details id="cowork-discovery" class="journal" hidden>
+            <summary>Cowork local <span>Not monitored</span></summary>
+            <p>Saved conversations only. Running state and pause/resume are not verified.</p>
+            <ul id="cowork-sessions"></ul>
+          </details>
+          <details class="journal">
+            <summary>Activity log <span id="lastcheck"></span></summary>
+            <ul id="events">
+              <li>No activity yet.</li>
+            </ul>
+          </details>
+        </article>
+      </template>
+      <footer>Checks tasks every 15 seconds. Claude and Antigravity quotas refresh every 1 to 5 minutes, with backoff after rate limits.</footer>
+    </main>
+  </body>
+</html>

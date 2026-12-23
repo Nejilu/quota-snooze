@@ -1,0 +1,33 @@
+{
+  "name": "quota-snooze",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Pauses Codex, Claude Code and Antigravity before you hit your usage limit, then resumes the same turn when quota renews.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nejilu/quota-snooze.git"
+  },
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "codex:install": "node scripts/codex-integration.mjs",
+    "codex:remove": "node scripts/codex-integration.mjs --remove",
+    "claude:install": "node scripts/claude-integration.mjs",
+    "claude:remove": "node scripts/claude-integration.mjs --remove",
+    "antigravity:install": "node scripts/antigravity-integration.mjs",
+    "antigravity:remove": "node scripts/antigravity-integration.mjs --remove",
+    "test:antigravity-hold": "node scripts/test-antigravity-hold.mjs",
+    "cowork:probe": "node scripts/cowork-plugin.mjs",
+    "test:codex": "node scripts/test-codex-hooks.mjs",
+    "test:codex-model-hold": "node scripts/test-codex-model-hold.mjs"
+  }
+}
